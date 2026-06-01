@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>修理受付申込書 兼 保証書</title>
+    <style>
+        :root {
+            --blue: #2563eb;
+            --green: #16a34a;
+            --red: #ef4444;
+            --line: #999;
+            --bg: #f3f4f6;
+            --paper: #ffffff;
+            --input-bg: #fffdec;
+            --text: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: rgba(0,0,0,0.08);
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 15px;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", Arial, sans-serif;
+            user-select: auto;
+            -webkit-user-select: auto;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: var(--paper);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            margin: 0 0 15px 0;
+            border-bottom: 2px solid var(--blue);
+            padding-bottom: 8px;
+        }
+
+        .type-select {
+            text-align: right;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        th, td {
+            border: 1px solid var(--line);
+            padding: 8px;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f9fafb;
+            font-weight: bold;
+            width: 120px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="tel"] {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 10px;
+            border: 1px solid #cfcfcf;
+            border-radius: 6px;
+            background: var(--input-bg);
+            font-size: 16px;
+            color: #111;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        input::placeholder {
+            color: #888;
+        }
+
+        input,
+        button,
+        label,
+        textarea,
+        select {
+            touch-action: manipulation;
+            pointer-events: auto;
+        }
+
+        label {
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin: 0 6px 0 0;
+            vertical-align: middle;
+            accent-color: var(--blue);
+            flex: 0 0 auto;
+        }
+
+        .check-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 8px;
+        }
+
+        .tap-label {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.4;
+            background: transparent;
+        }
+
+        .tap-label.compact {
+            min-height: 34px;
+            padding: 2px 6px;
+        }
+
+        .flex-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+
+        .table-side {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sketch-side {
+            width: 310px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 8px;
+            background: #fafafa;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 290px;
+            height: 180px;
+            background: #fff;
+            border: 1px dashed #ccc;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        #sketchCanvas,
+        .sig-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .bg-phones {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .phone-shape {
+            width: 60px;
+            height: 120px;
+            border: 2px solid #aaa;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .terms-box {
+            border: 1px solid var(--line);
+            padding: 10px;
+            height: 220px;
+            overflow-y: auto;
+            font-size: 11px;
+            line-height: 1.7;
+            background: #fdfdfd;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            text-align: left;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .terms-title {
+            font-weight: bold;
+            background: #eee;
+            padding: 4px 8px;
+            margin-bottom: 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .sig-block {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 10px;
+            background: #f9fafb;
+            flex: 1;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .sig-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #1e3a8a;
+        }
+
+        .sig-canvas-wrap {
+            position: relative;
+            width: 250px;
+            height: 80px;
+            border: 1px double #aaa;
+            margin: 0 auto;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .clear-btn {
+            margin-top: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            background: #6b7280;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .action-box {
+            text-align: center;
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            min-height: 48px;
+            padding: 12px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+        }
+
+        .btn-green {
+            background: var(--green);
+        }
+
+        .section-head-red {
+            background:#fee2e2;
+            color:#991b1b;
+            width:100%;
+            padding:6px;
+        }
+
+        .section-head-green {
+            background:#dcfce7;
+            color:#166534;
+            width:100%;
+            padding:6px;
+        }
+
+        .small-note {
+            font-size: 11px;
+            color: #666;
+        }
+
+        @media (max-width: 860px) {
+            .container {
+                padding: 14px;
+            }
+
+            .flex-box {
+                flex-direction: column;
+            }
+
+            .sketch-side {
+                width: 100%;
+            }
+
+            .canvas-container {
+                width: 290px;
+                max-width: 100%;
+            }
+
+            .sig-canvas-wrap {
+                width: 100%;
+                max-width: 320px;
+                height: 90px;
+            }
+
+            th, td {
+                font-size: 12px;
+                padding: 6px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 10px;
+                max-width: none;
+            }
+
+            .action-box,
+            .clear-btn {
+                display: none !important;
+            }
+
+            .terms-box {
+                height: auto;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>修理受付申込書 兼 保証書</h1>
+
+    <div class="type-select">
+        <label class="tap-label compact"><input type="checkbox" id="typeIphone"> iPhone</label>
+        ｜ 
+        <label class="tap-label compact"><input type="checkbox" id="typeAndroid"> Android</label>
+    </div>
+
+    <table>
+        <tr>
+            <th>申込日</th>
+            <td><input type="date" id="reqDate"></td>
+            <th>ご来店のきっかけ</th>
+            <td>
+                <div class="check-row">
+                    <label class="tap-label compact"><input type="checkbox"> HP</label>
+                    <label class="tap-label compact"><input type="checkbox"> SNS</label>
+                    <label class="tap-label compact"><input type="checkbox"> チラシ</label>
+                    <label class="tap-label compact"><input type="checkbox"> 通りがかり</label>
+                    <label class="tap-label compact"><input type="checkbox"> その他</label>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th>フリガナ</th>
+            <td><input type="text" id="custFuri" placeholder="シュウリ タロウ" autocomplete="off"></td>
+            <th>連絡先</th>
+            <td><input type="tel" id="custPhone" placeholder="090-XXXX-XXXX" inputmode="tel" autocomplete="tel"></td>
+        </tr>
+        <tr>
+            <th>お名前</th>
+            <td><input type="text" id="custName" placeholder="修理 太郎" autocomplete="name"></td>
+            <th>保証加入状況</th>
+            <td>
+                <div class="check-row">
+                    <label class="tap-label compact"><input type="checkbox"> キャリア保証 加入</label>
+                    <label class="tap-label compact"><input type="checkbox"> キャリア保証 未加入</label>
+                    <label class="tap-label compact"><input type="checkbox"> AppleCare 加入</label>
+                    <label class="tap-label compact"><input type="checkbox"> AppleCare 未加入</label>
+                    <label class="tap-label compact"><input type="checkbox"> 損保会社 加入</label>
+                    <label class="tap-label compact"><input type="checkbox"> 損保会社 未加入</label>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th>ご住所</th>
+            <td colspan="3"><input type="text" id="custAddr" placeholder="東京都千代田区..." autocomplete="street-address"></td>
+        </tr>
+        <tr>
+            <th>機種名</th>
+            <td><input type="text" id="devModel" placeholder="iPhone 13 Pro"></td>
+            <th>色</th>
+            <td><input type="text" id="devColor" placeholder="シエラブルー"></td>
+        </tr>
+        <tr>
+            <th>修理端末IMEI</th>
+            <td><input type="text" id="devImei" placeholder="35XXXXXXXXXXXXX" inputmode="numeric"></td>
+            <th>パスコード</th>
+            <td><input type="text" id="devPass" placeholder="123456 または スワイプ"></td>
+        </tr>
+        <tr>
+            <th>返却プログラム</th>
+            <td colspan="3">
+                <div class="check-row">
+                    <label class="tap-label compact"><input type="checkbox"> 有り（分割清算中などを含む）</label>
+                    <label class="tap-label compact"><input type="checkbox"> 無し</label>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="flex-box">
+        <div class="table-side">
+            <table style="margin-bottom: 8px;">
+                <tr>
+                    <th colspan="3" class="section-head-red">修理前 【✔ 問題ない｜確認不可の場合は空白】</th>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> 通話確認</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> ホームボタン</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> タッチ</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> スリープボタン</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> Wi‑Fi</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> ドックネジ</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> マナーモード</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> カメラ</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> ボリュームキー</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> 近接センサー</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 充電</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 指紋認証 / 顔認証</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> 3Dタッチ</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 水没</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 確認不可</label></td>
+                </tr>
+            </table>
+
+            <table>
+                <tr>
+                    <th colspan="3" class="section-head-green">修理後 【✔ 問題ない｜確認不可の場合は空白】</th>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> 通話確認</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> ホームボタン</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> タッチ</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> スリープボタン</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> Wi‑Fi</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> ドックネジ</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> マナーモード</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> カメラ</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> ボリュームキー</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> 近接センサー</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 充電</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 指紋認証 / 顔認証</label></td>
+                </tr>
+                <tr>
+                    <td><label class="tap-label"><input type="checkbox"> 3Dタッチ</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 水没</label></td>
+                    <td><label class="tap-label"><input type="checkbox"> 確認不可</label></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="sketch-side">
+            <div style="font-size:11px; font-weight:bold; margin-bottom:6px;">【外装キズ・画面割れメモ欄】</div>
+            <div class="canvas-container">
+                <div class="bg-phones">
+                    <div>
+                        <div style="font-size:14px;color:#888; margin-bottom:4px;">[ 画面側 ]</div>
+                        <div class="phone-shape"></div>
+                    </div>
+                    <div>
+                        <div style="font-size:14px;color:#888; margin-bottom:4px;">[ 背面側 ]</div>
+                        <div class="phone-shape" style="border-style:dashed;"></div>
+                    </div>
+                </div>
+                <canvas id="sketchCanvas" width="290" height="180"></canvas>
+            </div>
+            <button type="button" class="clear-btn" onclick="clearCanvas('sketchCanvas')">キズ描画をクリア</button>
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th>【修理内容】</th>
+            <td><input type="text" id="repContent" placeholder="液晶パネル交換、バッテリー交換など"></td>
+            <th>修理金額</th>
+            <td style="width:180px;"><input type="text" id="repPrice" placeholder="￥19,000" style="font-weight:bold; color:#b91c1c;"></td>
+        </tr>
+    </table>
+
+    <div class="terms-box">
+        <div class="terms-title">免責事項（必ずお読みください）</div>
+        1. 当店はメーカーの正規修理店ではありません。<br>
+        2. 端末のロックが掛かっている場合、事前に解除をお願いいたします。取り付けたパーツの動作検証を行う際に必要となります。解除不可の場合、動作検証をおこなえないため、不備などがあった際の一切の保証はいたしかねます。<br>
+        3. 修理によってメーカー保証や正規店での保証が受けられなくなる場合がございます。<br>
+        ※当店はキャリア正規店ではないため、端末返却プログラムをご利用中のお客様（分割清算中などを含む）の場合、修理後の端末返却に関する保証は一切いたしかねます。キャリア保証等は各キャリアにお問い合わせください。<br>
+        4. 当店ではデータの紛失、破損についてはいかなる場合も一切の保証をいたしかねます。データのバックアップは修理依頼前にお客様の責任において実施をお願いいたします。<br>
+        5. 本体開封後に水没、基板の損傷などが確認された場合は修理できない場合があります。<br>
+        6. 本体開封後に修理箇所以外の不具合、故障、破損等が認められた場合、または発生した場合の責任は負いかねます。<br>
+        ※端末開封時の衝撃等により、まれに故障、破損する場合があります。その際の損傷個所に対して一切の保証ができかねますのであらかじめご了承ください。<br>
+        7. 経年劣化に伴い本体フレームの変形、各プラスチックパーツ、ガラスパーツの劣化がある場合、コネクターを外す際、またはバックパネル等の開封時に、フレーム、フィルム、基板が損傷する恐れがありますが、これらに関する一切の弁償、保証はいたしかねます。<br>
+        8. 電源をOFFにすることができない、タッチ操作ができない等の原因がある端末は分解作業時にショートが起こり故障が生じる場合がありますが、これらに関する一切の保証はいたしかねます。<br>
+        9. パーツ持ち込みでの修理、海外仕様端末、Jailbreak（脱獄）端末、カスタムパーツが装着されている端末の修理後の一切の保証、責任は負いかねます。<br>
+        10. 当店での修理パーツはサードパーティ製（互換パーツ）を使用しております。純正品と比較すると、クオリティ面（色合い、動作感、バッテリー持ち等）で変化、劣化する場合がございます。あらかじめご了承ください。<br>
+        11. お預かりした端末は細心の注意を払って取り扱いをいたしますが、分解作業に伴う微細な傷、小さなホコリの混入が生じる場合がございます。<br>
+        12. 基本機能動作確認（修理前チェック項目等）ができない状態（液晶が映らない、タッチ不可、電源が入らない等）の端末について、修理後の動作保証はいたしかねます。<br>
+        13. 精密機械の特性上、分解作業後にTrueTone機能の消失、各種認証機能（指紋/顔）の不具合、リンゴループ、充電不良等の予期せぬ症状が発生するリスクを了承するものとします。<br>
+        14. iPhoneXR, XS, XS Max以降のバッテリーについては標準バッテリー交換後に「バッテリーに関する重要なメッセージ」という警告文が表示されます。<br>
+        15. iPhoneのホームボタン・Face IDが搭載されている端末について、ガラス割れ、液晶割れ等、作業時の過失に関係なくホームボタン機能・Face ID機能が使えなくなることがあります。<br><br>
+
+        <div class="terms-title">保証規定</div>
+        本書記載のお渡し日より90日間（バッテリーについては30日間）、交換パーツに対して1回のみ交換させていただきます。尚、以下の場合はお渡し期間内であっても保証の対象外となり、有償での修理とさせていただきます。<br>
+        1. お渡し後の落下、圧迫、衝撃などによる損傷、変形、動作不良<br>
+        2. 修理受付時の事前動作確認ができなかった場合<br>
+        3. 受付時、端末に水没痕、水没の疑い（経歴）がある場合、または修理過程において水没痕が確認された場合<br>
+        4. 基板損傷（または、その疑い）が原因となる不具合、故障、動作不良の場合<br>
+        5. 当店での修理後、他店での分解、修理、カスタム等が行われた場合<br>
+        6. バッテリー等の消耗品の劣化、摩耗による場合<br>
+        7. 天災（火災、水害、地震、落雷等）による故障、破損の場合<br>
+        8. 故意、過失、不適切な取り扱いによる故障、破損の場合<br>
+        9. 保証書の提示がない場合、または保証書の内容が書き換えられている場合<br>
+        10. 交換パーツ（部品そのもの）の不具合ではなく、本体（基板やその他のパーツ）に起因する動作不良の場合<br>
+        11. 返金の際、作業工賃（技術料）の返金はいたしかねます。また、修理交換後の元パーツ（部品）は原則として当店で回収、処分させていただきます。
+    </div>
+
+    <div class="flex-box">
+        <div class="sig-block" style="border-top: 3px solid #2563eb;">
+            <div class="sig-title">【1】修理受付時・免責への同意署名</div>
+            <div class="sig-canvas-wrap">
+                <canvas id="sigCanvas1" class="sig-canvas" width="250" height="80"></canvas>
+            </div>
+            <button type="button" class="clear-btn" onclick="clearCanvas('sigCanvas1')">書き直す</button>
+        </div>
+
+        <div class="sig-block" style="border-top: 3px solid #16a34a;">
+            <div class="sig-title">【2】修理完了・端末お受け取り署名</div>
+            <div class="sig-canvas-wrap">
+                <canvas id="sigCanvas2" class="sig-canvas" width="250" height="80"></canvas>
+            </div>
+            <button type="button" class="clear-btn" onclick="clearCanvas('sigCanvas2')">書き直す</button>
+        </div>
+    </div>
+
+    <table style="margin-top: 5px;">
+        <tr>
+            <th>お渡し日</th>
+            <td><input type="date" id="outDate"></td>
+            <th>お渡し時刻</th>
+            <td><input type="time" id="outTime"></td>
+        </tr>
+        <tr>
+            <th>修理担当</th>
+            <td><input type="text" id="staffName" placeholder="修理担当者名"></td>
+            <th>責任者</th>
+            <td><input type="text" id="managerName" placeholder="責任者氏名"></td>
+        </tr>
+    </table>
+
+    <div class="action-box">
+        <button type="button" class="btn btn-blue" onclick="window.print()">① この内容をPDF保存（店舗控え）</button>
+        <button type="button" class="btn btn-green" onclick="generateWarranty()">② お客様用の「保証書」を発行</button>
+    </div>
+
+    <div class="small-note" style="text-align:center; margin-top:10px;">
+        iPad向けに、入力欄・チェックボックスのタップ性と手書き欄の安定動作を優先した版です。
+    </div>
+</div>
+
+<script>
+    const canvasRegistry = {};
+
+    function setupCanvas(canvasId, options) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d', { alpha: true });
+
+        ctx.strokeStyle = options.color || '#000000';
+        ctx.lineWidth = options.lineWidth || 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        let drawing = false;
+        let activePointerId = null;
+
+        function getPosFromClient(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function startDraw(clientX, clientY) {
+            drawing = true;
+            const p = getPosFromClient(clientX, clientY);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+        }
+
+        function moveDraw(clientX, clientY) {
+            if (!drawing) return;
+            const p = getPosFromClient(clientX, clientY);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+        }
+
+        function stopDraw() {
+            drawing = false;
+            activePointerId = null;
+        }
+
+        if (window.PointerEvent) {
+            canvas.addEventListener('pointerdown', function (e) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                activePointerId = e.pointerId;
+                try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                startDraw(e.clientX, e.clientY);
+                e.preventDefault();
+            });
+
+            canvas.addEventListener('pointermove', function (e) {
+                if (!drawing || activePointerId !== e.pointerId) return;
+                moveDraw(e.clientX, e.clientY);
+                e.preventDefault();
+            });
+
+            canvas.addEventListener('pointerup', function (e) {
+                if (activePointerId === e.pointerId) {
+                    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+                    stopDraw();
+                }
+            });
+
+            canvas.addEventListener('pointercancel', function (e) {
+                if (activePointerId === e.pointerId) {
+                    stopDraw();
+                }
+            });
+
+            canvas.addEventListener('pointerleave', function (e) {
+                if (activePointerId === e.pointerId && e.pointerType === 'mouse') {
+                    stopDraw();
+                }
+            });
+        } else {
+            canvas.addEventListener('mousedown', function (e) {
+                if (e.button !== 0) return;
+                startDraw(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('mousemove', function (e) {
+                if (!drawing) return;
+                moveDraw(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', function () {
+                stopDraw();
+            });
+
+            canvas.addEventListener('touchstart', function (e) {
+                if (!e.touches || !e.touches.length) return;
+                const t = e.touches[0];
+                startDraw(t.clientX, t.clientY);
+                if (e.cancelable) e.preventDefault();
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', function (e) {
+                if (!drawing || !e.touches || !e.touches.length) return;
+                const t = e.touches[0];
+                moveDraw(t.clientX, t.clientY);
+                if (e.cancelable) e.preventDefault();
+            }, { passive: false });
+
+            window.addEventListener('touchend', function () {
+                stopDraw();
+            }, { passive: true });
+
+            canvas.addEventListener('touchcancel', function () {
+                stopDraw();
+            }, { passive: true });
+        }
+
+        canvasRegistry[canvasId] = { canvas, ctx };
+        return { canvas, ctx };
+    }
+
+    function clearCanvas(canvasId) {
+        const item = canvasRegistry[canvasId];
+        if (!item) return;
+        item.ctx.clearRect(0, 0, item.canvas.width, item.canvas.height);
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function setTodayDefaults() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mi = String(now.getMinutes()).padStart(2, '0');
+
+        const today = `${yyyy}-${mm}-${dd}`;
+        const time = `${hh}:${mi}`;
+
+        const reqDate = document.getElementById('reqDate');
+        const outDate = document.getElementById('outDate');
+        const outTime = document.getElementById('outTime');
+
+        if (reqDate && !reqDate.value) reqDate.value = today;
+        if (outDate && !outDate.value) outDate.value = today;
+        if (outTime && !outTime.value) outTime.value = time;
+    }
+
+    function generateWarranty() {
+        const name = escapeHtml(document.getElementById('custName').value || '---');
+        const model = escapeHtml(document.getElementById('devModel').value || '---');
+        const content = escapeHtml(document.getElementById('repContent').value || '---');
+        const price = escapeHtml(document.getElementById('repPrice').value || '---');
+        const outDate = escapeHtml(document.getElementById('outDate').value || '---');
+        const outTime = escapeHtml(document.getElementById('outTime').value || '---');
+        const staff = escapeHtml(document.getElementById('staffName').value || '---');
+
+        const sig1Data = document.getElementById('sigCanvas1').toDataURL('image/png');
+        const sig2Data = document.getElementById('sigCanvas2').toDataURL('image/png');
+
+        const wWindow = window.open('', '_blank');
+        if (!wWindow) {
+            alert('ポップアップがブロックされました。Safari のポップアップ設定をご確認ください。');
+            return;
+        }
+
+        wWindow.document.write(`
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修理保証書（お客様控え）</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+            padding: 24px;
+            text-align: center;
+            color: #333;
+            background: #fff;
+            margin: 0;
+        }
+        .card {
+            max-width: 700px;
+            margin: 0 auto;
+            border: 2px solid #16a34a;
+            padding: 24px;
+            border-radius: 10px;
+        }
+        h2 {
+            color: #16a34a;
+            font-size: 24px;
+            margin-top: 0;
+            border-bottom: 2px solid #16a34a;
+            padding-bottom: 8px;
+        }
+        p {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            text-align: left;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            font-size: 14px;
+            vertical-align: top;
+        }
+        th {
+            background: #f3f4f6;
+            width: 140px;
+        }
+        .rules {
+            border: 1px solid #ddd;
+            padding: 12px;
+            font-size: 11px;
+            text-align: left;
+            background: #fafafa;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            border-radius: 6px;
+        }
+        .signs {
+            display: flex;
+            justify-content: space-around;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .sign-box {
+            flex: 1;
+            min-width: 220px;
+        }
+        .sign-label {
+            font-size: 11px;
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+        }
+        .sign-img {
+            border: 1px solid #ddd;
+            background: #fff;
+            max-width: 180px;
+            width: 100%;
+            height: auto;
+        }
+        .btn-print {
+            background: #16a34a;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        @media print {
+            .btn-print { display: none; }
+            body { padding: 0; }
+            .card { border: 1px solid #16a34a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>修理品 保証書（お客様控え）</h2>
+        <p style="text-align:left;">${name} 様、この度は修理をご利用いただき誠にありがとうございました。<br>当店にて修理いたしましたパーツに対し、以下の通り保証いたします。</p>
+
+        <table>
+            <tr><th>お渡し日時</th><td>${outDate}&nbsp;&nbsp;${outTime}</td></tr>
+            <tr><th>ご依頼機種</th><td>${model}</td></tr>
+            <tr><th>修理内容</th><td>${content}</td></tr>
+            <tr><th>修理金額</th><td style="font-weight:bold; color:#b91c1c;">${price}</td></tr>
+            <tr><th>担当者</th><td>${staff}</td></tr>
+            <tr><th>パーツ保証期間</th><td><strong>本日（お渡し日）より90日間</strong>（バッテリーについては30日間、1回のみ）</td></tr>
+        </table>
+
+        <div class="rules">
+            <strong>【保証規定・重要同意事項（抜粋）】</strong><br>
+            1. お渡し後の落下、圧迫、衝撃などによる損傷、変形、動作不良<br>
+            2. 修理受付時の事前動作確認ができなかった場合<br>
+            3. 受付時、端末に水没痕、水没の疑い（経歴）がある場合、または修理過程において水没痕が確認された場合<br>
+            4. 基板損傷（または、その疑い）が原因となる不具合、故障、動作不良の場合<br>
+            5. 当店での修理後、他店での分解、修理、カスタム等が行われた場合<br>
+            6. バッテリー等の消耗品の劣化、摩耗による場合<br>
+            7. 天災（火災、水害、地震、落雷等）による故障、破損の場合<br>
+            8. 故意、過失、不適切な取り扱いによる故障、破損の場合<br>
+            9. 保証書の提示がない場合<br>
+            10. 交換パーツの不具合ではなく、本体に起因する動作不良の場合<br>
+            11. 返金の際、作業工賃の返金はいたしかねます
+        </div>
+
+        <div class="signs">
+            <div class="sign-box">
+                <span class="sign-label">【1. 受付同意サイン】</span>
+                <img class="sign-img" src="${sig1Data}" alt="受付同意サイン">
+            </div>
+            <div class="sign-box">
+                <span class="sign-label">【2. 完了受取サイン】</span>
+                <img class="sign-img" src="${sig2Data}" alt="完了受取サイン">
+            </div>
+        </div>
+
+        <button class="btn-print" onclick="window.print()">この保証書をPDF保存 / 印刷する</button>
+    </div>
+</body>
+</html>
+        `);
+        wWindow.document.close();
+    }
+
+    setupCanvas('sketchCanvas', { color: '#ef4444', lineWidth: 2 });
+    setupCanvas('sigCanvas1', { color: '#000000', lineWidth: 3 });
+    setupCanvas('sigCanvas2', { color: '#000000', lineWidth: 3 });
+    setTodayDefaults();
+</script>
+
+</body>
+</html>
